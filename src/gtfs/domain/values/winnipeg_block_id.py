@@ -48,6 +48,9 @@ class WinnipegBlockID:
             other._number == self._number
         )
 
+    def __str__(self) -> str:
+        return self.standard_format()
+
     @property
     def service_id(self) -> str:
         return self._service_id

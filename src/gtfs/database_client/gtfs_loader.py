@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from datetime import timedelta
+from gtfs.domain.route import Route
 from gtfs.domain.values.winnipeg_block_id import WinnipegBlockID
 
 
@@ -20,5 +21,13 @@ class GTFSLoader(ABC):
         Returns the blocks in which a stop visit occurs matching the given
         stop ID, service pattern ID, and scheduled arrival/departure times.
         Null times are not considered.
+        """
+        pass
+
+    @abstractmethod
+    def get_routes_on_block(self, service_id: str,
+                            block_id: WinnipegBlockID) -> list[Route]:
+        """
+        Returns the list of distinct routes served by the given block.
         """
         pass

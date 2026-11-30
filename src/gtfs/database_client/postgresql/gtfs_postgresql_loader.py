@@ -1,9 +1,11 @@
 from datetime import timedelta
-
-from psycopg import Connection, sql
+from psycopg import Connection
 from psycopg.rows import dict_row
-from api.domain.raw_api_data.bus_observation import BusObservation
 from gtfs.database_client.gtfs_loader import GTFSLoader
+from gtfs.domain.enums.route_types import RouteType
+from gtfs.domain.route import Route
+from gtfs.domain.values.colour import Colour
+from gtfs.domain.values.url import Url
 from gtfs.domain.values.winnipeg_block_id import WinnipegBlockID
 
 
@@ -58,6 +60,41 @@ class GTFSPostgreSQLLoader(GTFSLoader):
             return [
                 WinnipegBlockID(raw["block_id"])
                 for raw in cursor.fetchall()
+            ]
+
+    def get_routes_on_block(self, service_id: str,
+                            block_id: WinnipegBlockID) -> list[Route]:
+        """
+        Loads all routes from the database associated with the given block.
+        """
+        with self._db.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                SELECT DISTINCT gtfs.route.id, short_name, long_name,
+                                route_type, route_url, background_colour,
+                                text_colour, sort_order
+                FROM gtfs.route
+                JOIN gtfs.trip ON gtfs.route.id = gtfs.trip.route
+                WHERE
+                    gtfs.trip.service_pattern = %s AND
+                    gtfs.trip.block_id = %s
+                """,
+                (service_id, block_id.gtfs_format(),)
+            )
+
+            return [
+                Route(
+                    route_id=r["id"],
+                    short_name=r["short_name"],
+                    long_name=r["long_name"],
+                    route_type=RouteType(r["route_type"]),
+                    route_url=Url(r["route_url"]),
+                    background_colour=Colour(r["background_colour"]),
+                    text_colour=Colour(r["text_colour"]),
+                    sort_order=int(r["sort_order"])
+                        if r["sort_order"] is not None else None
+                )
+                for r in cursor.fetchall()
             ]
 
 
