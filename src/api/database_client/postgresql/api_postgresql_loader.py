@@ -1,3 +1,4 @@
+from datetime import date
 from psycopg import Connection
 from psycopg.rows import dict_row
 from api.database_client.api_loader import APILoader
@@ -63,3 +64,26 @@ class APIPostgreSQLLoader(APILoader):
             bus.database_id = result["id"]
 
             return bus
+
+    def get_active_cached_block_ids(self, service_date: date) -> dict[str, str]:
+        """
+        Loads all cached block IDs from the database active on the given service
+        date. Returns a dictionary mapping trip keys to their associated block
+        ID.
+        """
+        cached_block_ids: dict[str, str] = {}
+
+        with self._db.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                SELECT trip_key, block_id
+                FROM api.cached_block_id
+                WHERE %s BETWEEN effective_from AND effective_until   
+                """,
+                (service_date,)
+            )
+
+        return {
+            r["trip_key"]: r["block_id"]
+            for r in cursor.fetchall()
+        }

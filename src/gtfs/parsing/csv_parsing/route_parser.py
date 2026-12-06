@@ -4,9 +4,9 @@ from gtfs.constants.csv_column_headers.route_headers import ROUTE_ID_COL_HEADER,
 from gtfs.constants.gtfs_constants import ROUTES_FILE_NAME
 from gtfs.parsing.helpers.gtfs_file_parser import parse_gtfs_file
 from gtfs.parsing.helpers.row_parsing_factory import RowParsingFactory
-from gtfs.parsing.validation.attribute_validator import assert_nonnegative
-from gtfs.parsing.validation.collection_validator import validate_routes
-from gtfs.parsing.validation.instance_validator import assert_at_least_one_not_none
+from global_packages.validation.attribute_validator import assert_nonnegative
+from gtfs.parsing.validation.gtfs_collection_validator import validate_routes
+from global_packages.validation.tuple_validator import assert_at_least_one_not_none
 from global_packages.value_parsing.colour_parser import parse_colour
 from global_packages.value_parsing.enum_parser import parse_route_type
 from global_packages.value_parsing.primitive_parser import parse_integer, parse_string

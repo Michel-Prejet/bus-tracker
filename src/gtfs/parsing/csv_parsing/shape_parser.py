@@ -6,8 +6,8 @@ from gtfs.domain.shape.shape import Shape
 from gtfs.domain.shape.shape_point import ShapePoint
 from gtfs.domain.values.coordinates import Coordinates
 from gtfs.parsing.helpers.row_parsing_factory import RowParsingFactory
-from gtfs.parsing.validation.attribute_validator import assert_nonnegative
-from gtfs.parsing.validation.collection_validator import validate_shape_points
+from global_packages.validation.attribute_validator import assert_nonnegative
+from gtfs.parsing.validation.gtfs_collection_validator import validate_shape_points
 from global_packages.value_parsing.coordinate_parser import parse_latitude, parse_longitude
 from global_packages.value_parsing.primitive_parser import parse_string, parse_integer
 

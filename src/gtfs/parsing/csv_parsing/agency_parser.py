@@ -7,7 +7,7 @@ from gtfs.constants.gtfs_constants import AGENCY_FILE_NAME
 from gtfs.parsing.helpers.gtfs_file_parser import parse_gtfs_file
 from gtfs.domain.agency import Agency
 from gtfs.parsing.helpers.row_parsing_factory import RowParsingFactory
-from gtfs.parsing.validation.collection_validator import validate_agencies
+from gtfs.parsing.validation.gtfs_collection_validator import validate_agencies
 
 
 AGENCY_REQUIRED_COLUMNS = [

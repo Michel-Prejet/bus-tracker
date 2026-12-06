@@ -5,10 +5,9 @@ from global_packages.utilities.gtfs_timestamp_converter import std_timestamp_to_
 from global_packages.value_parsing.primitive_parser import parse_integer
 from gtfs.constants.gtfs_constants import YYYYMMDD_DATE_LENGTH, HOURS_TOKEN_LENGTH_MINIMUM, MINUTES_TOKEN_LENGTH, \
     SECONDS_TOKEN_LENGTH, HHMMSS_TIME_NUM_TOKENS, MAX_MINUTES, MAX_SECONDS
-from gtfs.domain.values.gtfs_timestamp import GTFSTimestamp
 
 
-def parse_date(raw: str) -> date:
+def parse_date_gtfs_format(raw: str) -> date:
     """
     Throws an exception if the given string is not a valid date in YYYYMMDD
     format; returns a date object otherwise.
@@ -23,7 +22,19 @@ def parse_date(raw: str) -> date:
     except ValueError as e:
         raise ValueParsingError from e
 
-def parse_time(raw: str) -> timedelta:
+def parse_date_iso_format(raw: str) -> date:
+    """
+    Throws an exception if the given string is not a valid timestamp in
+    ISO format; returns a date object otherwise.
+    """
+    raw = raw.strip()
+
+    try:
+        return datetime.fromisoformat(raw).date()
+    except ValueError as e:
+        raise ValueParsingError from e
+
+def parse_time_gtfs_format(raw: str) -> timedelta:
     """
     Throws an exception if the given string is not a valid time in HH:MM:SS
     format; otherwise returns a timedelta object.

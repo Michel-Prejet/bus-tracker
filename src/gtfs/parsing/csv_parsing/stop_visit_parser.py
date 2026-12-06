@@ -7,10 +7,10 @@ from gtfs.domain.stop import Stop
 from gtfs.domain.trip.stop_visit import StopVisit
 from gtfs.domain.trip.trip import Trip
 from gtfs.parsing.helpers.row_parsing_factory import RowParsingFactory
-from gtfs.parsing.validation.attribute_validator import assert_nonnegative
-from gtfs.parsing.validation.collection_validator import validate_stop_visits
-from gtfs.parsing.validation.instance_validator import assert_not_greater_than
-from global_packages.value_parsing.datetime_parser import parse_time
+from global_packages.validation.attribute_validator import assert_nonnegative
+from gtfs.parsing.validation.gtfs_collection_validator import validate_stop_visits
+from global_packages.validation.tuple_validator import assert_not_greater_than
+from global_packages.value_parsing.datetime_parser import parse_time_gtfs_format
 from global_packages.value_parsing.primitive_parser import parse_string, parse_integer
 
 
@@ -70,12 +70,12 @@ def _create_stop_visit_from_row(
 
     arrival_time = parser.get_attribute(
         column_name=STOP_VISIT_ARRIVAL_TIME_COL_HEADER,
-        parser=parse_time
+        parser=parse_time_gtfs_format
     )
 
     departure_time = parser.get_attribute(
         column_name=STOP_VISIT_DEPARTURE_TIME_COL_HEADER,
-        parser=parse_time
+        parser=parse_time_gtfs_format
     )
 
     stop = parser.get_attribute_as_foreign_key(

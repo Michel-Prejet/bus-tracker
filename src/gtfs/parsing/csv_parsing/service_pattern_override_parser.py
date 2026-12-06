@@ -5,8 +5,8 @@ from gtfs.parsing.helpers.gtfs_file_parser import parse_gtfs_file
 from gtfs.domain.service_pattern.service_pattern import ServicePattern
 from gtfs.domain.service_pattern.service_pattern_override import ServicePatternOverride
 from gtfs.parsing.helpers.row_parsing_factory import RowParsingFactory
-from gtfs.parsing.validation.collection_validator import validate_service_pattern_overrides
-from global_packages.value_parsing.datetime_parser import parse_date
+from gtfs.parsing.validation.gtfs_collection_validator import validate_service_pattern_overrides
+from global_packages.value_parsing.datetime_parser import parse_date_gtfs_format
 from global_packages.value_parsing.enum_parser import parse_override_type
 from global_packages.value_parsing.primitive_parser import parse_string
 
@@ -63,7 +63,7 @@ def _create_service_pattern_override_from_row(
 
     override_date = parser.get_attribute(
         column_name=OVERRIDE_DATE_COL_HEADER,
-        parser=parse_date
+        parser=parse_date_gtfs_format
     )
 
     override_type = parser.get_attribute(

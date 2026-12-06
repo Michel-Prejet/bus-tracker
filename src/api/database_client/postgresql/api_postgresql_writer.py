@@ -5,7 +5,9 @@ from api.domain.enums.bus_status import BusStatus
 from api.domain.inferred_api_data.bus import Bus
 from api.domain.inferred_api_data.bus_assignment import BusAssignment
 from api.domain.inferred_api_data.live_bus_assignment import LiveBusAssignment
+from api.domain.raw_api_data.live_trip import LiveTrip
 from global_packages.utilities.invariant_helper import require_state
+from gtfs.domain.values.winnipeg_block_id import WinnipegBlockID
 
 
 class APIPostgreSQLWriter(APIWriter):
@@ -75,7 +77,7 @@ class APIPostgreSQLWriter(APIWriter):
                     (bus, block_id, service_date)
                 VALUES (%s, %s, %s)
                 """,
-                (assignment.bus.database_id, assignment.block_id.gtfs_format(),
+                (assignment.bus.database_id, assignment.block.block_id.gtfs_format(),
                  assignment.service_date)
             )
 
@@ -114,7 +116,26 @@ class APIPostgreSQLWriter(APIWriter):
                 WHERE 
                     EXCLUDED.last_query_time >= api.live_bus_assignment.last_query_time
                 """,
-                (assignment.bus.database_id, assignment.block_id.gtfs_format(),
+                (assignment.bus.database_id, assignment.block.block_id.gtfs_format(),
                  assignment.service_date, int(assignment.status),
                  assignment.bike_rack, assignment.last_query_time)
+            )
+
+    def write_cached_block_id(
+            self, block_id: WinnipegBlockID, live_trip: LiveTrip
+    ) -> None:
+        """
+        Inserts the given block ID in the cached block ID table, associating
+        it with the trip key in the given live trip.
+        """
+        with self._db.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO api.cached_block_id
+                    (trip_key, block_id, effective_from, effective_until)
+                VALUES (%s, %s, %s, %s)
+                ON CONFLICT DO NOTHING    
+                """,
+                (live_trip.trip_key, block_id.gtfs_format(),
+                 live_trip.effective_period.start, live_trip.effective_period.end)
             )

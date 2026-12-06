@@ -8,7 +8,7 @@ from global_packages.value_parsing.primitive_parser import parse_string
 from global_packages.value_parsing.url_parser import parse_url
 from gtfs.domain.stop import Stop
 from gtfs.domain.values.coordinates import Coordinates
-from gtfs.parsing.validation.collection_validator import validate_stops
+from gtfs.parsing.validation.gtfs_collection_validator import validate_stops
 
 
 STOP_REQUIRED_COLUMNS = [

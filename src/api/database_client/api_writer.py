@@ -2,6 +2,8 @@ from abc import ABC, abstractmethod
 from api.domain.inferred_api_data.bus import Bus
 from api.domain.inferred_api_data.bus_assignment import BusAssignment
 from api.domain.inferred_api_data.live_bus_assignment import LiveBusAssignment
+from api.domain.raw_api_data.live_trip import LiveTrip
+from gtfs.domain.values.winnipeg_block_id import WinnipegBlockID
 
 
 class APIWriter(ABC):
@@ -28,4 +30,13 @@ class APIWriter(ABC):
     def write_live_bus_assignment(self, assignment: LiveBusAssignment) -> None:
         """
         Persists the given live bus assignment as a temporary reference.
+        """
+
+    @abstractmethod
+    def write_cached_block_id(
+            self, block_id: WinnipegBlockID, live_trip: LiveTrip
+    ) -> None:
+        """
+        Persists the given block ID in the cache, associating it with the
+        trip key in the given live trip.
         """

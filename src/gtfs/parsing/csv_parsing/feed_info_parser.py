@@ -4,11 +4,11 @@ from gtfs.constants.gtfs_constants import FEED_INFO_FILE_NAME
 from gtfs.parsing.helpers.gtfs_file_parser import parse_gtfs_file
 from gtfs.domain.feed_info import FeedInfo
 from gtfs.parsing.helpers.row_parsing_factory import RowParsingFactory
-from gtfs.parsing.validation.instance_validator import assert_not_greater_than
-from global_packages.value_parsing.datetime_parser import parse_date
+from global_packages.validation.tuple_validator import assert_not_greater_than
+from global_packages.value_parsing.datetime_parser import parse_date_gtfs_format
 from global_packages.value_parsing.primitive_parser import parse_string
 from global_packages.value_parsing.url_parser import parse_url
-from gtfs.parsing.validation.collection_validator import validate_feed_infos
+from gtfs.parsing.validation.gtfs_collection_validator import validate_feed_infos
 
 
 FEED_INFO_REQUIRED_COLUMNS = [
@@ -48,13 +48,13 @@ def _create_feed_info_from_row(row: dict[str, str | None], row_num: int) -> Feed
 
     start_date = parser.get_attribute(
         column_name=FEED_START_DATE_COL_HEADER,
-        parser=parse_date,
+        parser=parse_date_gtfs_format,
         optional=True
     )
 
     end_date = parser.get_attribute(
         column_name=FEED_END_DATE_COL_HEADER,
-        parser=parse_date,
+        parser=parse_date_gtfs_format,
         optional=True
     )
 
