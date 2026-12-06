@@ -1,9 +1,9 @@
 from datetime import date, timedelta
 from api.domain.enums.assignment_status import AssignmentStatus
+from api.domain.inferred_api_data.block import Block
 from api.domain.inferred_api_data.bus import Bus
 from api.domain.inferred_api_data.bus_assignment import BusAssignment
 from global_packages.utilities.invariant_helper import require_type, require_state
-from gtfs.domain.values.winnipeg_block_id import WinnipegBlockID
 
 
 class LiveBusAssignment:
@@ -31,8 +31,8 @@ class LiveBusAssignment:
         return self._assignment.bus
 
     @property
-    def block_id(self) -> WinnipegBlockID:
-        return self._assignment.block_id
+    def block(self) -> Block:
+        return self._assignment.block
 
     @property
     def status(self) -> AssignmentStatus:

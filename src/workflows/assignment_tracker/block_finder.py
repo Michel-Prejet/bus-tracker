@@ -1,7 +1,7 @@
 from datetime import timedelta
 from api.domain.raw_api_data.bus_observation import BusObservation
-from assignment_tracker.protocols.block_candidate_provider import BlockCandidateProvider
-from assignment_tracker.protocols.live_trip_provider import LiveTripProvider
+from workflows.assignment_tracker.protocols.block_candidate_provider import BlockCandidateProvider
+from workflows.assignment_tracker.protocols.live_trip_provider import LiveTripProvider
 from gtfs.domain.values.winnipeg_block_id import WinnipegBlockID
 
 

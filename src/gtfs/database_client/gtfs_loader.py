@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from datetime import timedelta
 from gtfs.domain.route import Route
+from gtfs.domain.trip.trip import Trip
 from gtfs.domain.values.winnipeg_block_id import WinnipegBlockID
 
 
@@ -21,6 +22,18 @@ class GTFSLoader(ABC):
         Returns the blocks in which a stop visit occurs matching the given
         stop ID, service pattern ID, and scheduled arrival/departure times.
         Null times are not considered.
+        """
+        pass
+
+    @abstractmethod
+    def get_trips_on_block(
+            self,
+            service_id: str,
+            block_id: WinnipegBlockID
+    ) -> list[Trip]:
+        """
+        Returns a list of trips associated with the given block ID and the given service
+        ID, sorted by increasing start time.
         """
         pass
 
