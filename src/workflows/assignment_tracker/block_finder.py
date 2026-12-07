@@ -1,8 +1,7 @@
 from datetime import timedelta
 from api.domain.raw_api_data.bus_observation import BusObservation
 from workflows.assignment_tracker.protocols.block_candidate_provider import BlockCandidateProvider
-from workflows.assignment_tracker.protocols.cached_block_provider import CachedBlockProvider
-from workflows.assignment_tracker.protocols.cached_block_writer import CachedBlockWriter
+from workflows.assignment_tracker.protocols.cached_block_manager import CachedBlockManager
 from workflows.assignment_tracker.protocols.live_trip_provider import LiveTripProvider
 from gtfs.domain.values.winnipeg_block_id import WinnipegBlockID
 
@@ -18,15 +17,13 @@ class BlockFinder:
         service_id: str,
         block_id_loader: BlockCandidateProvider,
         trip_loader: LiveTripProvider,
-        cached_block_writer: CachedBlockWriter,
-        cached_block_provider: CachedBlockProvider
+        cached_block_manager: CachedBlockManager
     ):
         self._observations = observations
         self._service_id = service_id
         self._block_id_loader = block_id_loader
         self._trip_loader = trip_loader
-        self._cached_block_writer = cached_block_writer
-        self._cached_block_provider = cached_block_provider
+        self._cached_block_manager = cached_block_manager
         self._trip_keys = _get_distinct_trip_keys(observations)
         self._candidates: set[WinnipegBlockID] | None = None
 
@@ -75,7 +72,7 @@ class BlockFinder:
         any match.
         """
         for trip_key in self._trip_keys:
-            block_id = self._cached_block_provider.get_cached_block_id_from_trip_key(
+            block_id = self._cached_block_manager.get_cached_block_id_from_trip_key(
                 trip_key
             )
 
@@ -125,7 +122,7 @@ class BlockFinder:
                 )
 
                 if len(self._candidates) == 1:
-                    self._cached_block_writer.cache_block_id_with_live_trip(
+                    self._cached_block_manager.cache_block_id_for_live_trip(
                         block_id=next(iter(self._candidates)),
                         live_trip=trip
                     )

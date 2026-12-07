@@ -13,6 +13,17 @@ class DateRange:
 
         self._check_date_range()
 
+    def __eq__(self, other) -> bool:
+        """
+        Returns True if the given object is an instance of DateRange with
+        the same start and end date; returns False otherwise.
+        """
+        return (
+            isinstance(other, DateRange) and
+            other.start == self._start and
+            other.end == self._end
+        )
+
     @property
     def start(self) -> date:
         return self._start

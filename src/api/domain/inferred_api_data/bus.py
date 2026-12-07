@@ -14,12 +14,12 @@ class Bus:
     def __init__(
         self,
         tracking_number: str,
-        year: int | None,
-        model: str | None,
-        manufacturer: str | None,
-        length: BusLength | None,
-        propulsion: BusPropulsionType | None,
         status: BusStatus = BusStatus.ACTIVE,
+        year: int | None = None,
+        model: str | None = None,
+        manufacturer: str | None = None,
+        length: BusLength | None = None,
+        propulsion: BusPropulsionType | None = None,
         last_service_date: date | None = None
     ):
         self._tracking_number = tracking_number
