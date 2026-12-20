@@ -13,12 +13,14 @@ class BusAssignment:
         bus: Bus,
         block: Block,
         service_date: date,
-        time_recorded: timedelta
+        bike_rack: bool | None,
+        scan_timestamp: timedelta
     ):
         self._bus = bus
         self._block = block
         self._service_date = service_date
-        self._time_recorded = time_recorded
+        self._bike_rack = bike_rack
+        self._scan_timestamp = scan_timestamp
 
         self._check_bus_assignment()
 
@@ -35,11 +37,16 @@ class BusAssignment:
         return self._service_date
 
     @property
-    def time_recorded(self) -> timedelta:
-        return self._time_recorded
+    def scan_timestamp(self) -> timedelta:
+        return self._scan_timestamp
+
+    @property
+    def bike_rack(self) -> bool | None:
+        return self._bike_rack
 
     def _check_bus_assignment(self) -> None:
         require_type(Bus, bus=self._bus)
         require_type(Block, block=self._block)
         require_type(date, service_date=self._service_date)
-        require_type(timedelta, time_recorded=self._time_recorded)
+        require_type(bool | None, bike_rack_status=self._bike_rack)
+        require_type(timedelta, scan_timestamp=self._scan_timestamp)

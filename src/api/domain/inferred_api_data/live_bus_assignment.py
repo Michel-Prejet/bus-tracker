@@ -8,21 +8,18 @@ from global_packages.utilities.invariant_helper import require_type, require_sta
 
 class LiveBusAssignment:
     """
-    Represents an ongoing assignment of a bus to a block, with cancelled and
-    bike rack flags.
+    Represents an assignment of a bus to a block with a live status (i.e.
+    indicates whether the assignment is scheduled/tentative, ongoing,
+    cancelled, or swapped out).
     """
 
     def __init__(
         self,
         assignment: BusAssignment,
-        status: AssignmentStatus,
-        bike_rack: bool | None,
-        last_query_time: timedelta,
+        status: AssignmentStatus
     ):
         self._assignment = assignment
         self._status = status
-        self._bike_rack = bike_rack
-        self._last_query_time = last_query_time
 
         self._check_bus_assignment()
 
@@ -35,27 +32,21 @@ class LiveBusAssignment:
         return self._assignment.block
 
     @property
-    def status(self) -> AssignmentStatus:
-        return self._status
-
-    @property
     def service_date(self) -> date:
         return self._assignment.service_date
-    @property
-    def bike_rack(self) -> bool | None:
-        return self._bike_rack
 
     @property
-    def last_query_time(self) -> timedelta:
-        return self._last_query_time
+    def bike_rack(self) -> bool | None:
+        return self._assignment.bike_rack
+
+    @property
+    def scan_timestamp(self) -> timedelta:
+        return self._assignment.scan_timestamp
+
+    @property
+    def status(self) -> AssignmentStatus:
+        return self._status
 
     def _check_bus_assignment(self) -> None:
         require_type(BusAssignment, bus_assignment=self._assignment)
         require_type(AssignmentStatus, bus_assignment_status=self._status)
-        require_type(bool | None, bike_rack_status=self._bike_rack)
-        require_type(timedelta, last_query_time=self._last_query_time)
-
-        require_state(
-            self._last_query_time >= timedelta(0),
-            "Last query time should not be negative."
-        )

@@ -23,7 +23,6 @@ class GTFSLoader(ABC):
         stop ID, service pattern ID, and scheduled arrival/departure times.
         Null times are not considered.
         """
-        pass
 
     @abstractmethod
     def get_trips_on_block(
@@ -35,12 +34,20 @@ class GTFSLoader(ABC):
         Returns a list of trips associated with the given block ID and the given service
         ID, sorted by increasing start time.
         """
-        pass
 
     @abstractmethod
-    def get_routes_on_block(self, service_id: str,
-                            block_id: WinnipegBlockID) -> list[Route]:
+    def get_routes_on_block(
+            self, service_id: str, block_id: WinnipegBlockID
+    ) -> list[Route]:
         """
         Returns the list of distinct routes served by the given block.
         """
-        pass
+
+    @abstractmethod
+    def get_start_and_end_times_for_block(
+            self, service_id: str, block_id: str
+    ) -> tuple[timedelta, timedelta] | None:
+        """
+        Returns a tuple of the form (startTime, endTime) indicating the first
+        and last departure times on the block with the given ID.
+        """

@@ -94,7 +94,11 @@ def _parse_scheduled_stop(
     bus_info_parser = parser.next("bus", optional=True)
 
     if bus_info_parser is not None:
-        bus_tracking_num = bus_info_parser.get("key", expected_type=int, optional=True)
+        bus_tracking_num = bus_info_parser.get(
+            "key",
+            expected_type=int,
+            optional=True
+        )
 
         bike_rack = bus_info_parser.get(
             "bike-rack",
@@ -121,6 +125,5 @@ def _parse_scheduled_stop(
         trip_key=str(trip_key),
         route_id=str(route_id),
         cancelled=cancelled,
-        bike_rack=bike_rack,
-        query_time=query_time
+        bike_rack=bike_rack
     )

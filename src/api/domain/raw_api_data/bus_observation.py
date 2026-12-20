@@ -17,8 +17,7 @@ class BusObservation:
         trip_key: str,
         route_id: str,
         cancelled: bool | None,
-        bike_rack: bool | None,
-        query_time: timedelta
+        bike_rack: bool | None
     ):
         self._stop_visit = stop_visit
         self._service_date = service_date
@@ -27,7 +26,6 @@ class BusObservation:
         self._route_id = route_id
         self._cancelled = cancelled
         self._bike_rack = bike_rack
-        self._query_time = query_time
 
         self._check_bus_observation()
 
@@ -75,10 +73,6 @@ class BusObservation:
     def bike_rack(self) -> bool | None:
         return self._bike_rack
 
-    @property
-    def query_time(self) -> timedelta:
-        return self._query_time
-
     def _check_bus_observation(self) -> None:
         require_type(LiveStopVisit, live_stop_visit=self._stop_visit)
         require_type(date, service_date=self._service_date)
@@ -93,7 +87,6 @@ class BusObservation:
             cancelled_flag=self._cancelled,
             bike_rack_flag=self._bike_rack
         )
-        require_type(timedelta, query_time=self._query_time)
 
         if self._bus_tracking_num is not None:
             require_non_empty_str(bus_tracking_number=self._bus_tracking_num)
@@ -101,10 +94,5 @@ class BusObservation:
         require_non_empty_str(
             trip_key=self._trip_key,
             route_id=self._route_id
-        )
-
-        require_state(
-            self._query_time >= timedelta(0),
-            "Query time should not be negative."
         )
 

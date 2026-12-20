@@ -76,7 +76,7 @@ class GTFSPostgreSQLLoader(GTFSLoader):
     def get_trips_on_block(
             self,
             service_id: str,
-            block_id: WinnipegBlockID
+            block_id: str
     ) -> list[Trip]:
         """
         Loads all trips from the database associated with the given block ID
@@ -97,13 +97,43 @@ class GTFSPostgreSQLLoader(GTFSLoader):
                     MIN(scheduled_departure), 
                     MIN(scheduled_arrival)
                 """,
-                (block_id.gtfs_format(), service_id,)
+                (block_id, service_id,)
             )
 
             return [
                self._get_trip(r["id"])
                for r in cursor.fetchall()
             ]
+
+    def get_start_and_end_times_for_block(
+            self, service_id: str, block_id: str
+    ) -> tuple[timedelta, timedelta] | None:
+        """
+        Loads the first and last departure times on the block with the given ID
+        from the database. Returns a tuple of the form (startTime, endTime).
+        """
+        with self._db.cursor(row_factory=dict_row) as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    MIN(gtfs.stop_visit.scheduled_departure) AS first_departure,
+                    MAX(gtfs.stop_visit.scheduled_departure) AS last_departure
+                FROM gtfs.stop_visit
+                JOIN gtfs.trip ON gtfs.stop_visit.trip = gtfs.trip.id
+                WHERE 
+                    gtfs.trip.service_pattern = %s AND
+                    gtfs.trip.block_id = %s
+                GROUP BY gtfs.trip.block_id;    
+                """,
+                (service_id, block_id,)
+            )
+
+            result = cursor.fetchone()
+
+            if result is None:
+                return None
+
+            return result["first_departure"], result["last_departure"]
 
     def _get_trip(self, trip_id: str) -> Trip | None:
         """
@@ -323,7 +353,7 @@ class GTFSPostgreSQLLoader(GTFSLoader):
             return shape
 
     def get_routes_on_block(self, service_id: str,
-                            block_id: WinnipegBlockID) -> list[Route]:
+                            block_id: str) -> list[Route]:
         """
         Loads all routes from the database associated with the given block.
         """
@@ -339,7 +369,7 @@ class GTFSPostgreSQLLoader(GTFSLoader):
                     gtfs.trip.service_pattern = %s AND
                     gtfs.trip.block_id = %s
                 """,
-                (service_id, block_id.gtfs_format(),)
+                (service_id, block_id,)
             )
 
             return [

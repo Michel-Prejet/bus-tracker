@@ -6,6 +6,7 @@ from api.domain.enums.bus_length import BusLength
 from api.domain.enums.bus_propulsion_type import BusPropulsionType
 from api.domain.enums.bus_status import BusStatus
 from api.domain.inferred_api_data.bus import Bus
+from gtfs.domain.values.winnipeg_block_id import WinnipegBlockID
 
 
 class APIPostgreSQLLoader(APILoader):
@@ -65,13 +66,12 @@ class APIPostgreSQLLoader(APILoader):
 
             return bus
 
-    def get_active_cached_block_ids(self, service_date: date) -> dict[str, str]:
+    def get_active_cached_block_ids(self, service_date: date) -> dict[str, WinnipegBlockID]:
         """
         Loads all cached block IDs from the database active on the given service
         date. Returns a dictionary mapping trip keys to their associated block
         ID.
         """
-        cached_block_ids: dict[str, str] = {}
 
         with self._db.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
@@ -83,7 +83,7 @@ class APIPostgreSQLLoader(APILoader):
                 (service_date,)
             )
 
-        return {
-            r["trip_key"]: r["block_id"]
-            for r in cursor.fetchall()
-        }
+            return {
+                r["trip_key"]: WinnipegBlockID(r["block_id"])
+                for r in cursor.fetchall()
+            }

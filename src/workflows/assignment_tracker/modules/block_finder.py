@@ -1,6 +1,6 @@
 from datetime import timedelta
 from api.domain.raw_api_data.bus_observation import BusObservation
-from workflows.assignment_tracker.protocols.block_candidate_provider import BlockCandidateProvider
+from workflows.assignment_tracker.protocols.block_manager import BlockManager
 from workflows.assignment_tracker.protocols.cached_block_manager import CachedBlockManager
 from workflows.assignment_tracker.protocols.live_trip_provider import LiveTripProvider
 from gtfs.domain.values.winnipeg_block_id import WinnipegBlockID
@@ -8,14 +8,14 @@ from gtfs.domain.values.winnipeg_block_id import WinnipegBlockID
 
 class BlockFinder:
     """
-    Infers the block ID of a bus from a list of its live observations.
+    Infers the block ID of a single bus from a list of its live observations.
     """
 
     def __init__(
         self,
         observations: list[BusObservation],
         service_id: str,
-        block_id_loader: BlockCandidateProvider,
+        block_id_loader: BlockManager,
         trip_loader: LiveTripProvider,
         cached_block_manager: CachedBlockManager
     ):
@@ -34,7 +34,7 @@ class BlockFinder:
         as soon as the number of candidate block IDs is one (return that block
         ID) or zero (return None).
         The first phase checks all trip keys against previously stored cache.
-        The second phase uses this BlockCandidateProvider to load candidate
+        The second phase uses this BlockManager to load candidate
         block IDs for each observation, and finds the intersection of those
         candidate sets.
         The third phase retrieves the trips associated with the bus observations,
@@ -50,8 +50,6 @@ class BlockFinder:
         cached_result = self._get_block_id_from_cache()
         if cached_result is not None:
             return cached_result
-
-        self._candidates = None
 
         self._update_candidates_from_observations()
 
@@ -84,7 +82,7 @@ class BlockFinder:
     def _update_candidates_from_observations(self) -> None:
         """
         Compares the list of bus observations with stop visits obtained from
-        the BlockCandidateProvider to narrow the given set of block ID
+        the BlockManager to narrow the given set of block ID
         candidates.
         """
         for obs in self._observations:
@@ -100,17 +98,10 @@ class BlockFinder:
     def _update_candidates_from_trip_schedules(self) -> None:
         """
         Compares stop visits obtained from trips with stop visits obtained from
-        the BlockCandidateProvider to narrow the given set of block ID
+        the BlockManager to narrow the given set of block ID
         candidates. For any live trip confirmed to belong to a block ID, that
         block ID is associated with the trip keys of that live trip in cache.
         """
-        ##### DELETEME #####
-        cand = [c.standard_format() for c in self._candidates]
-        print("Falling back on trip schedule...")
-        print(f"\tCandidates: {', '.join(cand)}")
-        print(f"\tTrip keys: {', '.join(self._trip_keys)}")
-        ##### DELETEME #####
-
         for key in self._trip_keys:
             trip = self._trip_loader.get_live_trip(key)
 
